@@ -21,6 +21,16 @@ export const AdminDashboard = () => {
         totalValue: 0,
     });
 
+    const calculateStats = (sweetsData) => {
+        const total = sweetsData.length;
+        const inStock = sweetsData.filter((s) => s.quantity > 10).length;
+        const lowStock = sweetsData.filter((s) => s.quantity > 0 && s.quantity <= 10).length;
+        const outOfStock = sweetsData.filter((s) => s.quantity === 0).length;
+        const totalValue = sweetsData.reduce((sum, s) => sum + s.price * s.quantity, 0);
+
+        setStats({ total, inStock, lowStock, outOfStock, totalValue });
+    };
+
     const fetchSweets = async () => {
         try {
             const response = await axiosInstance.get('/api/sweets');
@@ -34,18 +44,9 @@ export const AdminDashboard = () => {
         }
     };
 
-    const calculateStats = (sweetsData) => {
-        const total = sweetsData.length;
-        const inStock = sweetsData.filter((s) => s.quantity > 10).length;
-        const lowStock = sweetsData.filter((s) => s.quantity > 0 && s.quantity <= 10).length;
-        const outOfStock = sweetsData.filter((s) => s.quantity === 0).length;
-        const totalValue = sweetsData.reduce((sum, s) => sum + s.price * s.quantity, 0);
-
-        setStats({ total, inStock, lowStock, outOfStock, totalValue });
-    };
-
     useEffect(() => {
         fetchSweets();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleDelete = async (id, name) => {
